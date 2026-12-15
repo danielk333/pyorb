@@ -351,7 +351,17 @@ def equi_to_kep(equi: NDArray_6 | NDArray_6xN, degrees: bool = False) -> NDArray
 
     hi = np.arctan(np.sqrt(equi[E_p, ...] ** 2 + equi[E_q, ...] ** 2))  # i/2, radians
     kep[K_i, ...] = 2 * hi
-    kep[K_OM, ...] = np.arctan2(equi[E_p, ...], equi[E_q, ...])  # Omega, radians
+    OM_raw = np.arctan2(equi[E_p, ...], equi[E_q, ...])  # Omega, radians
+
+    # special case - p and q both vanish as i -> 0 (or -> pi, retrograde-equatorial),
+    # so arctan2(p, q) has no information and only amplifies floating-point noise into
+    # a near-arbitrary angle. Pin Omega to 0 by convention there, same as cart_to_kep;
+    # the om_bar - Omega and lambda - Omega lines below then correctly fold the whole
+    # (otherwise undefined) om/Omega split into om instead.
+    i_rad = 2 * hi  # inclination, radians, before any degrees conversion
+    ig = np.logical_and(i_rad > i_lim, i_rad < np.pi - i_lim)  # inclined
+    il = np.logical_not(ig)  # not inclined - no ascending node
+    kep[K_OM, ...] = np.where(il, 0.0, OM_raw)
 
     if degrees:
         om_bar = np.degrees(om_bar)

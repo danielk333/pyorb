@@ -69,8 +69,8 @@ class TestAlternativeParameters(unittest.TestCase):
 
         for ix in range(len(self.testcases['equi'])):
             _equi0 = self.testcases['equi'][ix].copy()
-            _cart = kep.equi_to_cart(_equi0, degrees=True)
-            _equi = kep.cart_to_equi(_cart, degrees=True)
+            _cart = kep.equi_to_cart(_equi0, mu=self.mu, degrees=True)
+            _equi = kep.cart_to_equi(_cart, mu=self.mu, degrees=True)
 
             nt.assert_array_almost_equal(
                 _equi,
@@ -86,8 +86,8 @@ class TestAlternativeParameters(unittest.TestCase):
 
         for ix in range(len(self.testcases['cart'])):
             _cart0 = self.testcases['cart'][ix]
-            _equi = kep.cart_to_equi(_cart0, degrees=True)
-            _cart = kep.equi_to_cart(_equi, degrees=True)
+            _equi = kep.cart_to_equi(_cart0, mu=self.mu, degrees=True)
+            _cart = kep.equi_to_cart(_equi, mu=self.mu, degrees=True)
 
             # we are comparing absolute values to decimals in SI so we can relax to account
             # for numerical unstabillity of some of the trig functions
